@@ -358,20 +358,42 @@ const ATM = (() => {
     if (el) el.value = val;
   }
 
-  function keyPress(key) {
-    const focused = document.querySelector('.screen-state:not(.hidden) input:focus');
-    if (!focused) {
-      const active = document.querySelector('.screen-state:not(.hidden) input');
-      if (active) active.focus();
-      return;
+  let lastFocusedInput = null;
+  document.addEventListener('focusin', e => {
+    if (e.target && e.target.tagName === 'INPUT') {
+      lastFocusedInput = e.target;
     }
-    if (key === 'clear') { focused.value = ''; return; }
+  });
+
+  function keyPress(key) {
+    let target = lastFocusedInput;
+    // If no input was previously focused or the last focused is not visible, use the first visible input
+    if (!target || !target.closest('.screen-state:not(.hidden)')) {
+      target = document.querySelector('.screen-state:not(.hidden) input');
+      if (target) lastFocusedInput = target;
+    }
+    
+    if (!target) return; // No inputs on the current screen
+
+    if (key === 'clear') { 
+      target.value = ''; 
+      target.focus(); 
+      return; 
+    }
     if (key === 'enter') {
       const primaryBtn = document.querySelector('.screen-state:not(.hidden) .screen-btn.primary');
       if (primaryBtn) primaryBtn.click();
       return;
     }
-    focused.value += key;
+    
+    // Respect maxlength attribute if present
+    if (target.maxLength && target.maxLength > 0 && target.value.length >= target.maxLength) {
+      target.focus();
+      return;
+    }
+
+    target.value += key;
+    target.focus();
   }
 
   return {
