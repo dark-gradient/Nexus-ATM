@@ -11,7 +11,7 @@ A visually stunning next-generation ATM simulation bridging a C-based backend da
 ## 🛠 Building
 Compile the WebAssembly project using Emscripten. A `build.bat` script is included to bypass PowerShell string escaping issues on Windows:
 ```bash
-.\build.bat
+.\scripts\build.bat
 ```
 *(Dependencies: You must have the [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) installed and activated in your terminal).*
 
